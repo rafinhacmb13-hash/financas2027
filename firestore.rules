@@ -1,0 +1,30 @@
+rules_version = '2';
+
+// Regras de segurança do Firestore.
+// Copie tudo isto em: Firebase Console > Firestore Database > Regras > Publicar.
+//
+// O que elas garantem:
+//  - só quem está logado acessa alguma coisa;
+//  - cada usuário só lê e grava dentro de users/{o próprio uid};
+//  - o resto do banco fica fechado.
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    match /users/{userId}/{documento=**} {
+      allow read, write: if request.auth != null
+                         && request.auth.uid == userId;
+
+      // OPCIONAL (recomendado para uso pessoal): só o seu e-mail entra.
+      // Apague as duas linhas acima e use esta no lugar, trocando o e-mail:
+      //
+      // allow read, write: if request.auth != null
+      //                    && request.auth.uid == userId
+      //                    && request.auth.token.email == "seuemail@gmail.com";
+    }
+
+    match /{qualquerOutro=**} {
+      allow read, write: if false;
+    }
+  }
+}

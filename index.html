@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0F172A">
+  <title>Minhas Finanças</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/svg+xml" href="icons/logo.svg">
+  <link rel="alternate icon" type="image/png" href="icons/favicon-48.png">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Finanças">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4.3.5"></script>
+  <link rel="stylesheet" href="css/style.css">
+  <script src="https://cdn.jsdelivr.net/npm/lucide@1.94.0/dist/umd/lucide.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.6.3/dist/chart.umd.min.js" defer></script>
+  <script type="module" src="js/app.js"></script>
+</head>
+<body>
+
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <linearGradient id="logo-fundo" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1E293B"/><stop offset="1" stop-color="#0F172A"/></linearGradient>
+      <linearGradient id="logo-verde" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#059669"/><stop offset="1" stop-color="#34D399"/></linearGradient>
+      <symbol id="logo" viewBox="0 0 40 40">
+        <rect width="40" height="40" rx="11" fill="url(#logo-fundo)"/>
+        <rect x="9.5" y="22" width="5.5" height="9" rx="2.75" fill="#334155"/>
+        <rect x="17.25" y="15.5" width="5.5" height="15.5" rx="2.75" fill="#64748B"/>
+        <rect x="25" y="9" width="5.5" height="22" rx="2.75" fill="url(#logo-verde)"/>
+      </symbol>
+    </defs>
+  </svg>
+
+  <!-- Carregando -->
+  <div id="tela-carregando" class="tela-centro"><div class="spinner"></div></div>
+
+  <!-- Login -->
+  <section id="tela-login" class="tela-centro" hidden>
+    <div class="login-card">
+      <svg class="w-14 h-14"><use href="#logo"/></svg>
+      <div>
+        <h1 class="text-2xl font-extrabold tracking-tight text-slate-900">Minhas Finanças</h1>
+        <p class="mt-2 text-slate-500 leading-relaxed">Contas, cartões, vencimentos, orçamento e metas num painel só. Seus dados ficam no seu Firebase.</p>
+      </div>
+      <button id="btn-login" class="btn btn-secundario btn-largo">
+        <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>
+        Entrar com Google
+      </button>
+      <p id="login-erro" class="erro" hidden></p>
+    </div>
+  </section>
+
+  <!-- Bloqueio por PIN / digital -->
+  <section id="tela-bloqueio" class="tela-centro tela-bloqueio" hidden>
+    <div class="bloqueio-card">
+      <svg class="w-12 h-12 mx-auto"><use href="#logo"/></svg>
+      <h2 class="text-lg font-bold text-slate-900 mt-4">Digite seu PIN</h2>
+      <div id="pin-pontos" class="pin-pontos"></div>
+      <p id="pin-erro" class="erro text-center" hidden></p>
+      <div class="pin-teclado">
+        <button data-pin="1">1</button><button data-pin="2">2</button><button data-pin="3">3</button>
+        <button data-pin="4">4</button><button data-pin="5">5</button><button data-pin="6">6</button>
+        <button data-pin="7">7</button><button data-pin="8">8</button><button data-pin="9">9</button>
+        <button id="btn-bio" data-pin-bio aria-label="Usar digital ou rosto"><i data-lucide="fingerprint"></i></button>
+        <button data-pin="0">0</button>
+        <button data-pin-apagar aria-label="Apagar"><i data-lucide="delete"></i></button>
+      </div>
+      <button id="btn-esqueci-pin" class="btn-link mt-2">Esqueci o PIN</button>
+    </div>
+  </section>
+
+  <!-- App -->
+  <div id="app" class="layout" hidden>
+    <aside id="sidebar" class="sidebar">
+      <div class="sidebar-marca">
+        <svg class="w-9 h-9 shrink-0"><use href="#logo"/></svg>
+        <div class="leading-tight">
+          <div class="font-extrabold text-slate-900 tracking-tight">Minhas Finanças</div>
+          <div class="text-xs text-slate-400 font-medium">Controle pessoal</div>
+        </div>
+      </div>
+
+      <nav class="menu">
+        <span class="menu-grupo">Geral</span>
+        <button class="menu-item ativa" data-aba="resumo"><i data-lucide="layout-dashboard"></i><span>Visão geral</span></button>
+        <button class="menu-item" data-aba="lancamentos"><i data-lucide="arrow-left-right"></i><span>Lançamentos</span></button>
+        <button class="menu-item" data-aba="contas"><i data-lucide="wallet"></i><span>Contas e cartões</span></button>
+        <button class="menu-item" data-aba="relatorios"><i data-lucide="chart-column"></i><span>Relatórios</span></button>
+        <span class="menu-grupo">Planejamento</span>
+        <button class="menu-item" data-aba="metas"><i data-lucide="target"></i><span>Metas e desafios</span></button>
+        <button class="menu-item" data-aba="desejos"><i data-lucide="gift"></i><span>Lista de desejos</span></button>
+        <button class="menu-item" data-aba="emprestimos"><i data-lucide="hand-coins"></i><span>Quem me deve</span><span id="badge-emprestimos" class="menu-badge" hidden></span></button>
+        <span class="menu-grupo">Sistema</span>
+        <button class="menu-item" data-aba="ajustes"><i data-lucide="settings"></i><span>Ajustes</span></button>
+      </nav>
+
+      <div class="sidebar-rodape">
+        <img id="usuario-foto" alt="" class="w-9 h-9 rounded-full" hidden>
+        <div id="usuario-avatar" class="avatar"><i data-lucide="user"></i></div>
+        <div class="min-w-0 flex-1">
+          <div id="usuario-nome" class="text-sm font-semibold text-slate-900 truncate">Você</div>
+          <div id="usuario-email" class="text-xs text-slate-400 truncate"></div>
+        </div>
+        <button id="btn-sair" class="btn-icone" title="Sair" aria-label="Sair"><i data-lucide="log-out"></i></button>
+      </div>
+    </aside>
+    <div id="sidebar-fundo" class="sidebar-fundo" hidden></div>
+
+    <div class="principal">
+      <header class="topo">
+        <button id="btn-menu" class="btn-icone lg:hidden" aria-label="Abrir menu"><i data-lucide="menu"></i></button>
+        <div class="topo-titulo">
+          <h1 id="titulo-pagina">Visão geral</h1>
+          <p id="subtitulo-pagina"></p>
+        </div>
+        <div class="mes-nav">
+          <button class="btn-icone" id="mes-anterior" aria-label="Mês anterior"><i data-lucide="chevron-left"></i></button>
+          <button class="mes-atual" id="mes-atual" title="Voltar para o mês atual"></button>
+          <button class="btn-icone" id="mes-proximo" aria-label="Próximo mês"><i data-lucide="chevron-right"></i></button>
+        </div>
+        <button id="btn-privado" class="btn-icone" aria-label="Esconder valores" title="Esconder valores"></button>
+        <button id="btn-novo" class="btn btn-primario esconde-celular"><i data-lucide="plus"></i><span>Novo lançamento</span></button>
+      </header>
+
+      <div id="aviso-demo" class="aviso" hidden>
+        <i data-lucide="sparkles"></i>
+        <span><strong>Modo demonstração.</strong> Os dados de exemplo estão só neste navegador. Preencha <code>js/firebase-config.js</code> para usar de verdade.</span>
+      </div>
+
+      <main class="conteudo">
+
+        <!-- VISÃO GERAL -->
+        <section id="aba-resumo" class="painel">
+          <div class="kpis">
+            <div class="kpi">
+              <div class="kpi-topo"><span class="kpi-icone verde"><i data-lucide="arrow-down-left"></i></span><span class="kpi-rotulo">Receitas do mês</span></div>
+              <strong id="tot-receitas" class="kpi-valor">—</strong>
+              <div class="kpi-rodape"><span id="var-receitas"></span><span class="sub" id="sub-receitas"></span></div>
+            </div>
+            <div class="kpi">
+              <div class="kpi-topo"><span class="kpi-icone vermelho"><i data-lucide="arrow-up-right"></i></span><span class="kpi-rotulo">Despesas do mês</span></div>
+              <strong id="tot-despesas" class="kpi-valor">—</strong>
+              <div class="kpi-rodape"><span id="var-despesas"></span><span class="sub" id="sub-despesas"></span></div>
+            </div>
+            <div class="kpi">
+              <div class="kpi-topo"><span class="kpi-icone azul"><i data-lucide="scale"></i></span><span class="kpi-rotulo">Resultado do mês</span></div>
+              <strong id="tot-resultado" class="kpi-valor">—</strong>
+              <div class="kpi-rodape"><span class="sub" id="sub-resultado"></span></div>
+            </div>
+            <div class="kpi kpi-escuro">
+              <div class="kpi-topo"><span class="kpi-icone escuro"><i data-lucide="landmark"></i></span><span class="kpi-rotulo">Saldo em contas</span></div>
+              <strong id="tot-saldo" class="kpi-valor">—</strong>
+              <div class="kpi-rodape"><span class="sub" id="sub-saldo"></span></div>
+            </div>
+          </div>
+
+          <div class="grade-3-1">
+            <div id="gasto-diario" class="card card-destaque"></div>
+            <div id="regra-resumo" class="card"></div>
+          </div>
+
+          <div id="alertas" class="alertas" hidden></div>
+
+          <div class="grade-2">
+            <div class="card">
+              <div class="card-topo"><h2><i data-lucide="calendar-clock"></i> Vencimentos</h2><span class="sub">Próximos 14 dias</span></div>
+              <div id="lista-vencimentos"></div>
+            </div>
+            <div class="card">
+              <div class="card-topo"><h2><i data-lucide="gauge"></i> Orçamento do mês</h2><button class="btn-link" data-ir="ajustes">Definir limites</button></div>
+              <div id="lista-orcamentos"></div>
+            </div>
+          </div>
+
+          <div class="grade-2">
+            <div class="card">
+              <div class="card-topo"><h2><i data-lucide="chart-pie"></i> Despesas por categoria</h2></div>
+              <div class="grafico-pizza"><canvas id="graf-categorias"></canvas></div>
+              <ul id="lista-categorias" class="lista-cat"></ul>
+            </div>
+            <div class="card">
+              <div class="card-topo"><h2><i data-lucide="chart-column"></i> Últimos 6 meses</h2></div>
+              <div class="grafico-barras"><canvas id="graf-meses"></canvas></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- LANÇAMENTOS -->
+        <section id="aba-lancamentos" class="painel" hidden>
+          <div class="barra-acoes">
+            <div class="segmentado" id="modo-vista">
+              <label><input type="radio" name="vista" value="lista" checked><span><i data-lucide="list"></i> Lista</span></label>
+              <label><input type="radio" name="vista" value="calendario"><span><i data-lucide="calendar-days"></i> Calendário</span></label>
+            </div>
+            <div class="acoes-dir">
+              <button class="btn btn-secundario" id="btn-selecionar"><i data-lucide="list-checks"></i><span>Selecionar</span></button>
+              <button class="btn btn-secundario" data-acao-global="transferir"><i data-lucide="repeat"></i><span>Transferir</span></button>
+              <button class="btn btn-secundario" data-acao-global="importar"><i data-lucide="upload"></i><span>Importar extrato</span></button>
+            </div>
+          </div>
+          <div class="filtros">
+            <label class="campo-busca"><i data-lucide="search"></i><input type="search" id="f-busca" placeholder="Buscar descrição…"></label>
+            <select id="f-tipo">
+              <option value="">Todos os tipos</option>
+              <option value="receita">Receitas</option>
+              <option value="despesa">Despesas</option>
+              <option value="transferencia">Transferências</option>
+            </select>
+            <select id="f-categoria"><option value="">Todas as categorias</option></select>
+            <select id="f-conta"><option value="">Todas as contas</option></select>
+            <select id="f-status">
+              <option value="">Pagos e pendentes</option>
+              <option value="pago">Só pagos</option>
+              <option value="pendente">Só pendentes</option>
+            </select>
+          </div>
+          <div id="calendario" class="calendario" hidden></div>
+          <div id="filtro-dia" class="chip-dia" hidden></div>
+          <div id="lista-lancamentos" class="tabela-lanc"></div>
+          <p id="lanc-rodape" class="rodape-lista"></p>
+        </section>
+
+        <!-- CONTAS E CARTÕES -->
+        <section id="aba-contas" class="painel" hidden>
+          <div class="secao-topo">
+            <h2>Contas</h2>
+            <div class="acoes-dir">
+              <button class="btn btn-secundario" data-acao-global="transferir"><i data-lucide="repeat"></i><span>Transferir</span></button>
+              <button class="btn btn-primario" data-acao-global="nova-conta"><i data-lucide="plus"></i><span>Nova conta</span></button>
+            </div>
+          </div>
+          <div id="lista-contas" class="grade-cards"></div>
+
+          <div class="secao-topo">
+            <h2>Cartões de crédito</h2>
+            <button class="btn btn-secundario" data-acao-global="novo-cartao"><i data-lucide="credit-card"></i><span>Novo cartão</span></button>
+          </div>
+          <div id="lista-cartoes" class="grade-cards"></div>
+          <div id="fatura-detalhe" class="card" hidden></div>
+        </section>
+
+        <!-- METAS E DESAFIOS -->
+        <section id="aba-metas" class="painel" hidden>
+          <div class="secao-topo">
+            <h2>Metas</h2>
+            <button class="btn btn-primario" data-acao-global="nova-meta"><i data-lucide="plus"></i><span>Nova meta</span></button>
+          </div>
+          <div id="reserva-card" class="card card-destaque"></div>
+          <div id="lista-metas" class="grade-cards"></div>
+
+          <div class="secao-topo">
+            <h2>Desafios de economia</h2>
+            <button class="btn btn-secundario" data-acao-global="novo-desafio"><i data-lucide="trophy"></i><span>Novo desafio</span></button>
+          </div>
+          <div id="lista-desafios" class="grade-cards"></div>
+        </section>
+
+        <!-- LISTA DE DESEJOS -->
+        <section id="aba-desejos" class="painel" hidden>
+          <div class="secao-topo">
+            <div><h2>Lista de desejos</h2><p class="sub" id="desejos-resumo"></p></div>
+            <button class="btn btn-primario" data-acao-global="novo-desejo"><i data-lucide="plus"></i><span>Novo desejo</span></button>
+          </div>
+          <div id="lista-desejos" class="grade-cards"></div>
+        </section>
+
+        <!-- QUEM ME DEVE -->
+        <section id="aba-emprestimos" class="painel" hidden>
+          <div class="secao-topo">
+            <h2>Quem me deve e quem eu devo</h2>
+            <button class="btn btn-primario" data-acao-global="novo-emprestimo"><i data-lucide="plus"></i><span>Novo registro</span></button>
+          </div>
+          <div id="emp-cards" class="mini-cards"></div>
+          <div id="lista-emprestimos" class="grade-cards"></div>
+        </section>
+
+        <!-- RELATÓRIOS -->
+        <section id="aba-relatorios" class="painel" hidden>
+          <div class="card card-retro">
+            <div>
+              <h2 class="text-base font-bold text-white flex items-center gap-2"><i data-lucide="party-popper"></i> Retrospectiva do mês</h2>
+              <p class="text-sm text-slate-300 mt-1">Um resumo do mês: maior gasto, o que subiu, o que caiu e quanto sobrou.</p>
+            </div>
+            <button class="btn btn-claro" id="btn-retro"><i data-lucide="sparkles"></i><span>Ver retrospectiva</span></button>
+          </div>
+
+          <div class="card">
+            <div class="card-topo">
+              <h2><i data-lucide="activity"></i> Fluxo de caixa de <span id="rel-ano"></span></h2>
+              <div class="mes-nav mes-nav-claro">
+                <button class="btn-icone" id="ano-anterior" aria-label="Ano anterior"><i data-lucide="chevron-left"></i></button>
+                <button class="btn-icone" id="ano-proximo" aria-label="Próximo ano"><i data-lucide="chevron-right"></i></button>
+              </div>
+            </div>
+            <div class="grafico-barras"><canvas id="graf-ano"></canvas></div>
+            <div class="tabela-rolagem"><table id="tab-fluxo" class="tabela"></table></div>
+          </div>
+
+          <div class="card">
+            <div class="card-topo"><h2><i data-lucide="trending-up"></i> Projeção dos próximos 12 meses</h2><span class="sub">Com base no que já está lançado</span></div>
+            <div id="proj-cards" class="mini-cards"></div>
+            <div class="grafico-barras"><canvas id="graf-projecao"></canvas></div>
+            <div class="tabela-rolagem"><table id="tab-projecao" class="tabela"></table></div>
+          </div>
+
+          <div class="card">
+            <div class="card-topo"><h2><i data-lucide="chart-pie"></i> Regra 50/30/20</h2><button class="btn-link" data-ir="ajustes">Ajustar grupos</button></div>
+            <div id="regra-detalhe"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-topo"><h2><i data-lucide="piggy-bank"></i> Evolução do patrimônio</h2><span class="sub">Contas menos o que deve no cartão</span></div>
+            <div id="pat-cards" class="mini-cards"></div>
+            <div class="grafico-barras"><canvas id="graf-patrimonio"></canvas></div>
+            <div id="pat-composicao" class="composicao"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-topo"><h2><i data-lucide="repeat"></i> Assinaturas e gastos fixos</h2><span class="sub">Detectados nos últimos 6 meses</span></div>
+            <div id="ass-cards" class="mini-cards"></div>
+            <div id="lista-assinaturas"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-topo"><h2><i data-lucide="flame"></i> Quando você gasta</h2><span class="sub">Gastos nas últimas 16 semanas, sem parcelas e contas repetidas</span></div>
+            <div id="heatmap"></div>
+            <div id="dias-semana" class="dias-semana"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-topo"><h2><i data-lucide="chart-bar"></i> Para onde foi o dinheiro no ano</h2></div>
+            <div id="rel-categorias"></div>
+          </div>
+        </section>
+
+        <!-- AJUSTES -->
+        <section id="aba-ajustes" class="painel" hidden>
+          <div class="grade-2">
+            <div class="card">
+              <div class="card-topo"><h2><i data-lucide="tags"></i> Categorias de despesa</h2></div>
+              <p class="sub mb-3">Toque em uma categoria para ver e criar subcategorias.</p>
+              <div id="lista-cat-despesa" class="lista-cat-ajustes"></div>
+              <form class="add-chip" data-lista="despesa">
+                <input placeholder="Nova categoria" required maxlength="40">
+                <button class="btn btn-secundario"><i data-lucide="plus"></i><span>Adicionar</span></button>
+              </form>
+            </div>
+            <div class="coluna-blocos">
+              <div class="card">
+                <div class="card-topo"><h2><i data-lucide="tags"></i> Categorias de receita</h2></div>
+                <div id="chips-receita" class="chips"></div>
+                <form class="add-chip" data-lista="receita">
+                  <input placeholder="Nova categoria" required maxlength="40">
+                  <button class="btn btn-secundario"><i data-lucide="plus"></i><span>Adicionar</span></button>
+                </form>
+              </div>
+              <div class="card">
+                <div class="card-topo"><h2><i data-lucide="calculator"></i> Planejamento</h2></div>
+                <form id="form-planejamento" class="form-grade">
+                  <label class="campo">Quanto quer guardar por mês (R$)
+                    <input type="number" name="guardar" min="0" step="0.01" inputmode="decimal" placeholder="0,00">
+                    <span class="ajuda">Entra na conta do "quanto posso gastar por dia".</span>
+                  </label>
+                  <label class="campo">Reserva de emergência ideal
+                    <select name="reservaMeses">
+                      <option value="3">3 meses de gastos essenciais</option>
+                      <option value="6">6 meses de gastos essenciais</option>
+                      <option value="12">12 meses de gastos essenciais</option>
+                    </select>
+                  </label>
+                  <button class="btn btn-primario"><i data-lucide="check"></i><span>Salvar</span></button>
+                </form>
+              </div>
+            </div>
+          </div>
+
+          <div class="grade-2">
+            <div class="card">
+              <div class="card-topo"><h2><i data-lucide="chart-pie"></i> Grupos da regra 50/30/20</h2></div>
+              <p class="sub mb-3">Diga se cada categoria é uma necessidade ou um desejo. O que sobra conta como poupança.</p>
+              <form id="form-grupos" class="form-orc"></form>
+            </div>
+            <div class="card">
+              <div class="card-topo"><h2><i data-lucide="gauge"></i> Limite mensal por categoria</h2></div>
+              <p class="sub mb-3">Deixe em branco para não acompanhar. Vale para todos os meses.</p>
+              <form id="form-orcamentos" class="form-orc"></form>
+            </div>
+          </div>
+
+          <div class="grade-2">
+            <div class="coluna-blocos">
+              <div class="card">
+                <div class="card-topo"><h2><i data-lucide="shield-check"></i> Bloqueio do app</h2></div>
+                <p class="sub mb-3" id="seg-status"></p>
+                <div class="flex flex-wrap gap-2">
+                  <button id="btn-pin" class="btn btn-primario"><i data-lucide="lock"></i><span>Criar PIN</span></button>
+                  <button id="btn-bio-ativar" class="btn btn-secundario" hidden><i data-lucide="fingerprint"></i><span>Usar digital ou rosto</span></button>
+                  <button id="btn-tirar-bloqueio" class="btn btn-secundario" hidden><i data-lucide="lock-open"></i><span>Tirar bloqueio</span></button>
+                </div>
+              </div>
+              <div class="card">
+                <div class="card-topo"><h2><i data-lucide="smartphone"></i> Aplicativo</h2></div>
+                <p class="sub mb-3">Instale como aplicativo: ícone na tela inicial, tela cheia e funciona sem internet.</p>
+                <button id="btn-instalar" class="btn btn-primario" hidden><i data-lucide="download"></i><span>Instalar aplicativo</span></button>
+                <p class="sub" id="dica-instalar" hidden></p>
+              </div>
+            </div>
+            <div class="card">
+              <div class="card-topo"><h2><i data-lucide="database"></i> Seus dados</h2></div>
+              <p class="sub mb-4" id="info-modo"></p>
+              <div class="pilha">
+                <button id="btn-exportar" class="btn btn-secundario"><i data-lucide="file-spreadsheet"></i><span>Exportar lançamentos (CSV para Excel)</span></button>
+                <button id="btn-backup" class="btn btn-secundario"><i data-lucide="download"></i><span>Baixar cópia de segurança (JSON)</span></button>
+                <button id="btn-restaurar" class="btn btn-secundario"><i data-lucide="rotate-ccw"></i><span>Restaurar cópia de segurança</span></button>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-topo">
+              <h2><i data-lucide="trash-2"></i> Lixeira</h2>
+              <button id="btn-esvaziar" class="btn btn-perigo-leve" hidden><i data-lucide="trash"></i><span>Esvaziar lixeira</span></button>
+            </div>
+            <p class="sub mb-3">O que você exclui fica aqui por 30 dias antes de sumir de vez.</p>
+            <div id="lista-lixeira" class="tabela-lanc sem-sombra"></div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <button id="btn-novo-fab" class="fab" aria-label="Novo lançamento"><i data-lucide="plus"></i></button>
+
+    <div id="barra-selecao" class="barra-selecao" hidden>
+      <span id="sel-contagem" class="font-semibold"></span>
+      <div class="flex flex-wrap gap-2">
+        <button class="btn btn-claro btn-pequeno" data-lote="pago"><i data-lucide="check"></i><span>Marcar pago</span></button>
+        <button class="btn btn-claro btn-pequeno" data-lote="pendente"><i data-lucide="clock"></i><span>Pendente</span></button>
+        <button class="btn btn-claro btn-pequeno" data-lote="categoria"><i data-lucide="tag"></i><span>Categoria</span></button>
+        <button class="btn btn-claro btn-pequeno" data-lote="conta"><i data-lucide="wallet"></i><span>Conta</span></button>
+        <button class="btn btn-claro btn-pequeno" data-lote="data"><i data-lucide="calendar"></i><span>Data</span></button>
+        <button class="btn btn-perigo btn-pequeno" data-lote="excluir"><i data-lucide="trash-2"></i><span>Excluir</span></button>
+        <button class="btn-icone btn-icone-claro" data-lote="fechar" aria-label="Cancelar seleção"><i data-lucide="x"></i></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Diálogo: lançamento -->
+  <dialog id="dlg-lanc">
+    <form id="form-lanc" method="dialog">
+      <div class="dlg-cabecalho">
+        <h2 id="dlg-titulo">Novo lançamento</h2>
+        <button type="button" class="btn-icone" data-fechar-dlg aria-label="Fechar"><i data-lucide="x"></i></button>
+      </div>
+
+      <div class="segmentado tres" role="radiogroup">
+        <label><input type="radio" name="tipo" value="despesa" checked><span>Despesa</span></label>
+        <label><input type="radio" name="tipo" value="receita"><span>Receita</span></label>
+        <label><input type="radio" name="tipo" value="transferencia"><span>Transferência</span></label>
+      </div>
+
+      <label class="campo">Descrição
+        <input name="descricao" required maxlength="80" autocomplete="off" list="sugestoes" placeholder="Ex.: Aluguel, Mercado, Salário">
+        <datalist id="sugestoes"></datalist>
+      </label>
+
+      <div class="linha-2">
+        <label class="campo">Valor (R$)
+          <input name="valor" type="number" inputmode="decimal" step="0.01" min="0.01" required placeholder="0,00">
+        </label>
+        <label class="campo"><span id="lbl-data">Data / vencimento</span>
+          <input name="data" type="date" required>
+        </label>
+      </div>
+
+      <div class="linha-2">
+        <label class="campo" id="campo-categoria">Categoria
+          <select name="categoria"></select>
+        </label>
+        <label class="campo" id="campo-subcategoria" hidden>Subcategoria
+          <select name="subcategoria"></select>
+        </label>
+        <label class="campo"><span id="lbl-conta">Conta / cartão</span>
+          <select name="conta" required></select>
+        </label>
+        <label class="campo" id="campo-destino" hidden>Para a conta
+          <select name="destino"></select>
+        </label>
+      </div>
+
+      <label class="check" id="campo-pago">
+        <input type="checkbox" name="pago" checked>
+        <span id="lbl-pago">Já foi pago</span>
+      </label>
+      <p class="info-fatura" id="info-fatura" hidden></p>
+
+      <fieldset id="bloco-repetir" class="repetir">
+        <legend>Repetição</legend>
+        <div class="linha-2">
+          <label class="campo">Repetir
+            <select name="repetir">
+              <option value="">Não repete</option>
+              <option value="mensal">Todo mês (conta fixa)</option>
+              <option value="parcelado">Parcelado (divide o valor)</option>
+              <option value="semanal">Toda semana</option>
+              <option value="anual">Todo ano</option>
+            </select>
+          </label>
+          <label class="campo" id="campo-vezes" hidden>Quantas vezes
+            <input name="vezes" type="number" min="2" max="120" value="12">
+          </label>
+        </div>
+        <p class="sub" id="txt-repetir"></p>
+      </fieldset>
+
+      <div class="dlg-acoes">
+        <button type="button" class="btn btn-secundario" id="dlg-cancelar">Cancelar</button>
+        <button type="submit" class="btn btn-primario" id="dlg-salvar"><i data-lucide="check"></i><span>Salvar</span></button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Diálogo: excluir lançamento -->
+  <dialog id="dlg-excluir">
+    <div class="dlg-corpo">
+      <div class="dlg-icone vermelho"><i data-lucide="trash-2"></i></div>
+      <h2>Excluir lançamento?</h2>
+      <p id="excluir-texto" class="sub"></p>
+      <p class="sub">Ele vai para a lixeira e pode ser recuperado por 30 dias.</p>
+      <div class="dlg-acoes coluna">
+        <button class="btn btn-perigo" data-acao="um">Excluir só este</button>
+        <button class="btn btn-perigo-leve" data-acao="proximos" hidden>Este e os próximos da série</button>
+        <button class="btn btn-secundario" data-acao="cancelar">Cancelar</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Diálogo genérico -->
+  <dialog id="dlg-form">
+    <form id="form-generico" method="dialog">
+      <div class="dlg-cabecalho">
+        <h2 id="gen-titulo"></h2>
+        <button type="button" class="btn-icone" data-fechar-dlg aria-label="Fechar"><i data-lucide="x"></i></button>
+      </div>
+      <div id="gen-texto" class="gen-texto" hidden></div>
+      <div id="gen-campos" class="gen-campos"></div>
+      <div class="dlg-acoes">
+        <button type="button" class="btn btn-perigo-leve" id="gen-excluir" hidden><i data-lucide="trash-2"></i><span>Excluir</span></button>
+        <span class="flex-1"></span>
+        <button type="button" class="btn btn-secundario" id="gen-cancelar">Cancelar</button>
+        <button type="submit" class="btn btn-primario" id="gen-ok">Salvar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Diálogo: retrospectiva -->
+  <dialog id="dlg-retro" class="dlg-largo">
+    <div class="dlg-corpo">
+      <div class="dlg-cabecalho">
+        <h2 id="retro-titulo"></h2>
+        <button type="button" class="btn-icone" data-fechar-dlg aria-label="Fechar"><i data-lucide="x"></i></button>
+      </div>
+      <div id="retro-conteudo"></div>
+    </div>
+  </dialog>
+
+  <div id="toast" class="toast" hidden><span id="toast-texto"></span><button id="toast-acao" class="toast-acao" hidden></button></div>
+  <input type="file" id="arquivo-backup" accept=".json,application/json" hidden>
+
+  <script>
+    // Se o app não abrir em alguns segundos, explica o motivo em vez de ficar girando
+    window.addEventListener("error", function (e) { window.__erroApp = e.message; });
+    setTimeout(function () {
+      var tela = document.getElementById("tela-carregando");
+      if (!tela || tela.hidden) return;
+      var arquivo = location.protocol === "file:";
+      tela.innerHTML =
+        '<div class="login-card" style="max-width:520px">' +
+        '<h1 style="margin:0;font-size:20px;font-weight:800">' + (arquivo ? "Abra o site por um servidor local" : "O site não terminou de carregar") + '</h1>' +
+        (arquivo
+          ? '<p style="margin:0;color:#475569;line-height:1.6">Você abriu o <b>index.html</b> direto da pasta (endereço começando com <code>file://</code>). Assim o navegador bloqueia o JavaScript do site.</p>' +
+            '<div style="color:#475569;line-height:1.7"><b>Jeito 1 – VS Code:</b> instale a extensão <b>Live Server</b>, clique com o botão direito no index.html e escolha <b>Open with Live Server</b>.<br>' +
+            '<b>Jeito 2 – Python:</b> abra o terminal na pasta, rode <code>python -m http.server 8000</code> e acesse <b>http://localhost:8000</b>.<br>' +
+            '<b>Jeito 3:</b> publicado no GitHub Pages funciona direto.</div>'
+          : '<p style="margin:0;color:#475569;line-height:1.6">Confira a internet (o site usa bibliotecas online) e recarregue. Se continuar, aperte <b>F12</b>, abra a aba <b>Console</b> e veja a mensagem em vermelho.</p>' +
+            (window.__erroApp ? '<p style="margin:0;color:#B91C1C;font-size:13px">Erro: ' + String(window.__erroApp).replace(/</g, "&lt;") + '</p>' : '')) +
+        '</div>';
+    }, 6000);
+  </script>
+</body>
+</html>
